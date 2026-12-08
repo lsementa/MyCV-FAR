@@ -158,7 +158,8 @@ namespace MyCVToolkit
                 [Last Name],
                 [Username],
                 [Proprietary ID],
-                [Primary Group Descriptor]
+                [Primary Group Descriptor],
+                [Computed Name Alphabetical] AS [Full Name]
             FROM [User]
             WHERE [First Name] LIKE @FirstName
               AND [Last Name] LIKE @LastName
@@ -193,7 +194,8 @@ namespace MyCVToolkit
                 u.[Last Name],
                 u.[Username],
                 u.[Proprietary ID],
-                u.[Primary Group Descriptor]
+                u.[Primary Group Descriptor],
+                u.[Computed Name Alphabetical] AS [Full Name]
             FROM (VALUES
                 {values}
             ) AS s(Ord, [Searched For], FirstPattern, LastPattern)
@@ -465,7 +467,6 @@ namespace MyCVToolkit
             }
         }
 
-
         // Remove the selected row from the results
         private void SearchForm_Remove_Click(object sender, EventArgs e)
         {
@@ -487,6 +488,49 @@ namespace MyCVToolkit
                 int next = Math.Min(index, DGSearch.Rows.Count - 1);
                 DGSearch.CurrentCell = DGSearch.Rows[next].Cells[0];
             }
+        }
+
+        // Copy the full name of the selected row to the clipboard
+        private void BtnCopyFull_Click(object sender, EventArgs e)
+        {
+            DataGridViewRow row = DGSearch.CurrentRow;
+            if (row == null || !DGSearch.Columns.Contains("Full Name"))
+            {
+                MessageBox.Show("Select a user in the results first.", "Copy Full Name",
+                                MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            string fullName = Convert.ToString(row.Cells["Full Name"].Value)?.Trim();
+            if (string.IsNullOrEmpty(fullName)) return;   // e.g. a "no match" row
+
+            try
+            {
+                Clipboard.SetText(fullName);
+                FlashButton(BtnCopyFull, "Copied!");
+            }
+            catch (System.Runtime.InteropServices.ExternalException)
+            {
+                // Another app is holding the clipboard
+                MessageBox.Show("The clipboard is busy. Try again.", "Copy Full Name",
+                                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        // Briefly change a button's text as feedback, then put it back
+        private static void FlashButton(Button button, string text)
+        {
+            string original = button.Text;
+            button.Text = text;
+
+            var timer = new Timer { Interval = 1200 };
+            timer.Tick += (s, ev) =>
+            {
+                timer.Stop();
+                timer.Dispose();
+                if (!button.IsDisposed) button.Text = original;
+            };
+            timer.Start();
         }
     }
 }
