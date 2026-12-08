@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -12,6 +13,84 @@ namespace MyCVToolkit
 {
     internal class Functions
     {
+        // Selected values from Excel, one list per selected row (top to bottom).
+        // Each row holds at most its first two non-blank selected cells (a name is never more than two cells).
+        // Hidden rows/columns and blank rows are skipped. Returns at most maxRows rows.
+        public static List<List<string>> GetSelectedRows(Excel.Application app, int maxRows)
+        {
+            const int MaxColumns = 10;   // guards against a whole-row selection
+            var result = new List<List<string>>();
+
+            if (!(app.Selection is Excel.Range selection)) return result;
+
+            Excel.Worksheet sheet = selection.Worksheet;
+            Excel.Range used = sheet.UsedRange;
+            int usedBottom = used.Row + used.Rows.Count - 1;   // guards against a whole-column selection
+
+            // Row -> the columns actually selected on that row (handles Ctrl+click selections)
+            var rowColumns = new SortedDictionary<int, SortedSet<int>>();
+
+            foreach (Excel.Range area in selection.Areas)
+            {
+                int top = area.Row;
+                int bottom = Math.Min(top + area.Rows.Count - 1, usedBottom);
+                int left = area.Column;
+                int right = left + Math.Min(area.Columns.Count, MaxColumns) - 1;
+
+                for (int r = top; r <= bottom; r++)
+                {
+                    if (!rowColumns.TryGetValue(r, out SortedSet<int> cols))
+                        rowColumns[r] = cols = new SortedSet<int>();
+
+                    for (int c = left; c <= right; c++) cols.Add(c);
+                }
+            }
+
+            var hiddenColumn = new Dictionary<int, bool>();
+
+            foreach (var entry in rowColumns)
+            {
+                if (result.Count >= maxRows) break;
+
+                int r = entry.Key;
+                if ((bool)((Excel.Range)sheet.Rows[r]).Hidden) continue;   // filtered / hidden row
+
+                var values = new List<string>();
+                foreach (int c in entry.Value)
+                {
+                    if (!hiddenColumn.TryGetValue(c, out bool hidden))
+                        hiddenColumn[c] = hidden = (bool)((Excel.Range)sheet.Columns[c]).Hidden;
+                    if (hidden) continue;
+
+                    string text = Convert.ToString(((Excel.Range)sheet.Cells[r, c]).Value2)?.Trim();
+                    if (!string.IsNullOrEmpty(text)) values.Add(text);
+                    if (values.Count == 2) break;
+                }
+
+                if (values.Count > 0) result.Add(values);
+            }
+
+            return result;
+        }
+
+        // Names from the Excel selection: one per row, parsed, blanks and duplicates removed (order kept).
+        // truncated = true when more than maxPeople rows were selected.
+        public static List<ParsedName> GetSelectedNames(Excel.Application app, int maxPeople, out bool truncated)
+        {
+            // Ask for one extra row so we can tell if the selection was cut off
+            List<List<string>> rows = GetSelectedRows(app, maxPeople + 1);
+            truncated = rows.Count > maxPeople;
+
+            return rows.Take(maxPeople)
+                       .Select(v => v.Count == 1
+                           ? NameParser.Parse(v[0])                  // "Smith, John" / "John Smith"
+                           : NameParser.FromParts(v[0], v[1]))       // [First] [Last]
+                       .Where(n => !n.IsEmpty)
+                       .GroupBy(n => (n.First + "|" + n.Last).ToLowerInvariant())   // drop duplicates, keep order
+                       .Select(g => g.First())
+                       .ToList();
+        }
+
 
         // Check BUIDs
         public static List<string> CheckBUIDs(Excel.Range rangeToProcess)
@@ -158,7 +237,7 @@ namespace MyCVToolkit
                 "Select the range of BUIDs:",
                 "Create Users List",
                 Type.Missing, Type.Missing, Type.Missing, Type.Missing, Type.Missing, 8);
-           
+
             // Handle InputBox cancellation
             if (rangeInput is bool && (bool)rangeInput == false)
                 return;
@@ -174,24 +253,6 @@ namespace MyCVToolkit
                 if (buids == null || buids.Count == 0)
                     return;
 
-                // Ensure save path ends with slash
-                if (!savePath.EndsWith("\\"))
-                    savePath += "\\";
-
-                // Ask the user for file name
-                SaveFileDialog sfd = new SaveFileDialog
-                {
-                    InitialDirectory = savePath,
-                    Filter = "CSV files (*.csv)|*.csv",
-                    Title = "Save Users List",
-                    FileName = "FAR Users.csv"
-                };
-
-                if (sfd.ShowDialog() != DialogResult.OK)
-                    return;
-
-                string filePath = sfd.FileName;
-
                 // Create CSV content
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine("User ID,Username,Proprietary ID");
@@ -201,9 +262,8 @@ namespace MyCVToolkit
                     sb.AppendLine($",,{buid}"); // Leave User ID & Username blank
                 }
 
-                // Save file
-                File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
-
+                // Save file (temp mode or Save dialog) and copy path
+                SaveCsv(sb.ToString(), savePath, "FAR Users.csv", "Save Users List", settings.TempMode);
             }
             catch (Exception ex)
             {
@@ -271,24 +331,6 @@ namespace MyCVToolkit
                     return;
                 }
 
-                // Ensure save path ends with slash
-                if (!savePath.EndsWith("\\") && !savePath.EndsWith("/"))
-                    savePath += "\\";
-
-                // Prompt for filename
-                SaveFileDialog sfd = new SaveFileDialog
-                {
-                    InitialDirectory = savePath,
-                    Filter = "CSV files (*.csv)|*.csv",
-                    Title = "Save Reviewers List",
-                    FileName = "FAR Reviewers.csv"
-                };
-
-                if (sfd.ShowDialog() != DialogResult.OK)
-                    return;
-
-                string filePath = sfd.FileName;
-
                 // Create CSV
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine("Reviewee User ID,Reviewee Username,Reviewee Proprietary ID,Reviewer User ID,Reviewer Username,Reviewer Proprietary ID");
@@ -301,14 +343,75 @@ namespace MyCVToolkit
                     sb.AppendLine($",,{revieweeId},,,{reviewerId}");
                 }
 
-                // Save CSV
-                File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
+                // Save file (temp mode or Save dialog) and copy path
+                SaveCsv(sb.ToString(), savePath, "FAR Reviewers.csv", "Save Reviewers List", settings.TempMode);
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Error: {ex.Message}", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        // Save CSV content and copy its path to the clipboard.
+        // TempMode: delete old TEMP_*.csv in the folder and save TEMP_hh_mm_ss AM.csv (no prompt).
+        // Otherwise: ask with a Save dialog. Returns the saved path, or null if cancelled/failed.
+        private static string SaveCsv(string content, string folder, string defaultName, string title, bool tempMode)
+        {
+            string filePath;
+
+            if (tempMode)
+            {
+                if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+                {
+                    MessageBox.Show($"The folder for this list isn't set or doesn't exist:\n{folder}\n\nSet it in Settings.",
+                        title, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return null;
+                }
+
+                // Remove previous temp files; skip any that are locked (e.g. open in Excel)
+                List<string> locked = new List<string>();
+                foreach (string old in Directory.GetFiles(folder, "TEMP_*.csv"))
+                {
+                    try { File.Delete(old); }
+                    catch (IOException) { locked.Add(Path.GetFileName(old)); }
+                    catch (UnauthorizedAccessException) { locked.Add(Path.GetFileName(old)); }
+                }
+
+                // e.g. TEMP_09_15_42 AM.csv
+                string stamp = DateTime.Now.ToString("hh_mm_ss tt", System.Globalization.CultureInfo.InvariantCulture);
+                filePath = Path.Combine(folder, $"TEMP_{stamp}.csv");
+                File.WriteAllText(filePath, content, Encoding.UTF8);
+                Clipboard.SetText(filePath);
+
+                string note = locked.Count > 0
+                    ? "\n\nCould not delete (file in use): " + string.Join(", ", locked)
+                    : string.Empty;
+
+                MessageBox.Show($"Temp file path copied to clipboard:\n{filePath}{note}",
+                    "Path Copied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return filePath;
+            }
+
+            using (SaveFileDialog sfd = new SaveFileDialog
+            {
+                InitialDirectory = folder ?? string.Empty,
+                Filter = "CSV files (*.csv)|*.csv",
+                Title = title,
+                FileName = defaultName
+            })
+            {
+                if (sfd.ShowDialog() != DialogResult.OK)
+                    return null;
+
+                filePath = sfd.FileName;
+            }
+
+            File.WriteAllText(filePath, content, Encoding.UTF8);
+            Clipboard.SetText(filePath);
+            MessageBox.Show("File Saved and path copied to clipboard. You can now click the \"Choose File\" button and paste the path.",
+                "Path Copied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return filePath;
         }
 
         // Check proposals for blank submission date
@@ -357,6 +460,5 @@ namespace MyCVToolkit
                     "Check Proposals", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
-
     }
 }

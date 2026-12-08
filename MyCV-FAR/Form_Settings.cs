@@ -25,7 +25,8 @@ namespace MyCVToolkit
             TbPassword.Text = EncryptionHelper.DecryptString(settings.Password);
             TbUserFiles.Text = settings.UserFiles;
             TbReviewerFiles.Text = settings.ReviewerFiles;
-           
+            CbTempMode.Checked = settings.TempMode;
+
         }
 
         // Browse to folder for User CSVs
@@ -82,6 +83,7 @@ namespace MyCVToolkit
             currentSettings.Password = EncryptionHelper.EncryptString(TbPassword.Text);
             currentSettings.UserFiles = TbUserFiles.Text;
             currentSettings.ReviewerFiles = TbReviewerFiles.Text;
+            currentSettings.TempMode = CbTempMode.Checked;
 
             // Save all settings
             Settings.SaveUserSettingsToXml(currentSettings);

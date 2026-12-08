@@ -36,13 +36,15 @@
         {
             this.Home = this.Factory.CreateRibbonTab();
             this.MyCVGroup = this.Factory.CreateRibbonGroup();
+            this.BtnSearch = this.Factory.CreateRibbonSplitButton();
+            this.BtnSearchReg = this.Factory.CreateRibbonButton();
+            this.BtnSelectSearch = this.Factory.CreateRibbonButton();
+            this.separator1 = this.Factory.CreateRibbonSeparator();
             this.BtnSettings = this.Factory.CreateRibbonButton();
-            this.BtnSearch = this.Factory.CreateRibbonButton();
+            this.BtnCheckProposals = this.Factory.CreateRibbonButton();
             this.BtnUsers = this.Factory.CreateRibbonSplitButton();
             this.BtnUsersCSV = this.Factory.CreateRibbonButton();
             this.BtnReviewersCSV = this.Factory.CreateRibbonButton();
-            this.BtnCheckProposals = this.Factory.CreateRibbonButton();
-            this.separator1 = this.Factory.CreateRibbonSeparator();
             this.Home.SuspendLayout();
             this.MyCVGroup.SuspendLayout();
             this.SuspendLayout();
@@ -65,6 +67,36 @@
             this.MyCVGroup.Label = "MyCV FAR";
             this.MyCVGroup.Name = "MyCVGroup";
             // 
+            // BtnSearch
+            // 
+            this.BtnSearch.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeLarge;
+            this.BtnSearch.Items.Add(this.BtnSearchReg);
+            this.BtnSearch.Items.Add(this.BtnSelectSearch);
+            this.BtnSearch.Label = "Search";
+            this.BtnSearch.Name = "BtnSearch";
+            this.BtnSearch.OfficeImageId = "InstantSearch";
+            this.BtnSearch.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnSearch_Click);
+            // 
+            // BtnSearchReg
+            // 
+            this.BtnSearchReg.Label = "&Users";
+            this.BtnSearchReg.Name = "BtnSearchReg";
+            this.BtnSearchReg.OfficeImageId = "InstantSearch";
+            this.BtnSearchReg.ShowImage = true;
+            this.BtnSearchReg.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnSearch_Click);
+            // 
+            // BtnSelectSearch
+            // 
+            this.BtnSelectSearch.Label = "&Selection";
+            this.BtnSelectSearch.Name = "BtnSelectSearch";
+            this.BtnSelectSearch.OfficeImageId = "FindUnread";
+            this.BtnSelectSearch.ShowImage = true;
+            this.BtnSelectSearch.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnSelectSearch_Click);
+            // 
+            // separator1
+            // 
+            this.separator1.Name = "separator1";
+            // 
             // BtnSettings
             // 
             this.BtnSettings.Label = "Settings";
@@ -72,40 +104,6 @@
             this.BtnSettings.OfficeImageId = "CurrentViewSettings";
             this.BtnSettings.ShowImage = true;
             this.BtnSettings.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnSettings_Click);
-            // 
-            // BtnSearch
-            // 
-            this.BtnSearch.ControlSize = Microsoft.Office.Core.RibbonControlSize.RibbonControlSizeLarge;
-            this.BtnSearch.Label = "Search User";
-            this.BtnSearch.Name = "BtnSearch";
-            this.BtnSearch.OfficeImageId = "InstantSearch";
-            this.BtnSearch.ShowImage = true;
-            this.BtnSearch.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnSearch_Click);
-            // 
-            // BtnUsers
-            // 
-            this.BtnUsers.Items.Add(this.BtnUsersCSV);
-            this.BtnUsers.Items.Add(this.BtnReviewersCSV);
-            this.BtnUsers.Label = "Import File";
-            this.BtnUsers.Name = "BtnUsers";
-            this.BtnUsers.OfficeImageId = "Head";
-            this.BtnUsers.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnUsers_Click);
-            // 
-            // BtnUsersCSV
-            // 
-            this.BtnUsersCSV.Label = "Create &Users";
-            this.BtnUsersCSV.Name = "BtnUsersCSV";
-            this.BtnUsersCSV.OfficeImageId = "Head";
-            this.BtnUsersCSV.ShowImage = true;
-            this.BtnUsersCSV.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnUsersCSV_Click);
-            // 
-            // BtnReviewersCSV
-            // 
-            this.BtnReviewersCSV.Label = "Create &Reviewers";
-            this.BtnReviewersCSV.Name = "BtnReviewersCSV";
-            this.BtnReviewersCSV.OfficeImageId = "QuickSearchNotToCcMe";
-            this.BtnReviewersCSV.ShowImage = true;
-            this.BtnReviewersCSV.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnReviewersCSV_Click);
             // 
             // BtnCheckProposals
             // 
@@ -115,9 +113,30 @@
             this.BtnCheckProposals.ShowImage = true;
             this.BtnCheckProposals.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnCheckProposals_Click);
             // 
-            // separator1
+            // BtnUsers
             // 
-            this.separator1.Name = "separator1";
+            this.BtnUsers.Items.Add(this.BtnUsersCSV);
+            this.BtnUsers.Items.Add(this.BtnReviewersCSV);
+            this.BtnUsers.Label = "Create File";
+            this.BtnUsers.Name = "BtnUsers";
+            this.BtnUsers.OfficeImageId = "Head";
+            this.BtnUsers.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnUsers_Click);
+            // 
+            // BtnUsersCSV
+            // 
+            this.BtnUsersCSV.Label = "&Users";
+            this.BtnUsersCSV.Name = "BtnUsersCSV";
+            this.BtnUsersCSV.OfficeImageId = "Head";
+            this.BtnUsersCSV.ShowImage = true;
+            this.BtnUsersCSV.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnUsersCSV_Click);
+            // 
+            // BtnReviewersCSV
+            // 
+            this.BtnReviewersCSV.Label = "&Reviewers";
+            this.BtnReviewersCSV.Name = "BtnReviewersCSV";
+            this.BtnReviewersCSV.OfficeImageId = "QuickSearchNotToCcMe";
+            this.BtnReviewersCSV.ShowImage = true;
+            this.BtnReviewersCSV.Click += new Microsoft.Office.Tools.Ribbon.RibbonControlEventHandler(this.BtnReviewersCSV_Click);
             // 
             // Ribbon1
             // 
@@ -141,9 +160,11 @@
         internal Microsoft.Office.Tools.Ribbon.RibbonButton BtnUsersCSV;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton BtnReviewersCSV;
         internal Microsoft.Office.Tools.Ribbon.RibbonSplitButton BtnUsers;
-        internal Microsoft.Office.Tools.Ribbon.RibbonButton BtnSearch;
         internal Microsoft.Office.Tools.Ribbon.RibbonButton BtnCheckProposals;
         internal Microsoft.Office.Tools.Ribbon.RibbonSeparator separator1;
+        internal Microsoft.Office.Tools.Ribbon.RibbonSplitButton BtnSearch;
+        internal Microsoft.Office.Tools.Ribbon.RibbonButton BtnSearchReg;
+        internal Microsoft.Office.Tools.Ribbon.RibbonButton BtnSelectSearch;
     }
 
     partial class ThisRibbonCollection

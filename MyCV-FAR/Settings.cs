@@ -22,6 +22,7 @@ namespace MyCVToolkit
             // Directories
             public string UserFiles { get; set; }
             public string ReviewerFiles { get; set; }
+            public bool TempMode { get; set; }
         }
 
         // Save user settings to an XML file
