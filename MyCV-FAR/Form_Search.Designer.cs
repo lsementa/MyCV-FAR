@@ -41,6 +41,7 @@
             this.SearchForm_InsertAll = new System.Windows.Forms.Button();
             this.SearchForm_Remove = new System.Windows.Forms.Button();
             this.BtnCopyFull = new System.Windows.Forms.Button();
+            this.BtnSendKeys = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.DGSearch)).BeginInit();
             this.SuspendLayout();
             // 
@@ -115,11 +116,11 @@
             // SearchForm_Clear
             // 
             this.SearchForm_Clear.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.SearchForm_Clear.Location = new System.Drawing.Point(534, 103);
+            this.SearchForm_Clear.Location = new System.Drawing.Point(1073, 103);
             this.SearchForm_Clear.Margin = new System.Windows.Forms.Padding(4);
             this.SearchForm_Clear.Name = "SearchForm_Clear";
             this.SearchForm_Clear.Size = new System.Drawing.Size(236, 56);
-            this.SearchForm_Clear.TabIndex = 6;
+            this.SearchForm_Clear.TabIndex = 7;
             this.SearchForm_Clear.Text = "Clear";
             this.SearchForm_Clear.UseVisualStyleBackColor = true;
             this.SearchForm_Clear.Click += new System.EventHandler(this.SearchForm_Clear_Click);
@@ -153,7 +154,7 @@
             // 
             this.SearchForm_SearchSelected.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.SearchForm_SearchSelected.ForeColor = System.Drawing.SystemColors.Highlight;
-            this.SearchForm_SearchSelected.Location = new System.Drawing.Point(278, 103);
+            this.SearchForm_SearchSelected.Location = new System.Drawing.Point(291, 103);
             this.SearchForm_SearchSelected.Margin = new System.Windows.Forms.Padding(4);
             this.SearchForm_SearchSelected.Name = "SearchForm_SearchSelected";
             this.SearchForm_SearchSelected.Size = new System.Drawing.Size(236, 56);
@@ -178,11 +179,11 @@
             // 
             this.SearchForm_Remove.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.SearchForm_Remove.ForeColor = System.Drawing.Color.Red;
-            this.SearchForm_Remove.Location = new System.Drawing.Point(24, 626);
+            this.SearchForm_Remove.Location = new System.Drawing.Point(811, 103);
             this.SearchForm_Remove.Margin = new System.Windows.Forms.Padding(4);
             this.SearchForm_Remove.Name = "SearchForm_Remove";
             this.SearchForm_Remove.Size = new System.Drawing.Size(236, 56);
-            this.SearchForm_Remove.TabIndex = 8;
+            this.SearchForm_Remove.TabIndex = 6;
             this.SearchForm_Remove.Text = "Remove";
             this.SearchForm_Remove.UseVisualStyleBackColor = true;
             this.SearchForm_Remove.Click += new System.EventHandler(this.SearchForm_Remove_Click);
@@ -199,11 +200,24 @@
             this.BtnCopyFull.UseVisualStyleBackColor = true;
             this.BtnCopyFull.Click += new System.EventHandler(this.BtnCopyFull_Click);
             // 
+            // BtnSendKeys
+            // 
+            this.BtnSendKeys.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.BtnSendKeys.Location = new System.Drawing.Point(24, 628);
+            this.BtnSendKeys.Margin = new System.Windows.Forms.Padding(4);
+            this.BtnSendKeys.Name = "BtnSendKeys";
+            this.BtnSendKeys.Size = new System.Drawing.Size(236, 56);
+            this.BtnSendKeys.TabIndex = 8;
+            this.BtnSendKeys.Text = "Send Keys";
+            this.BtnSendKeys.UseVisualStyleBackColor = true;
+            this.BtnSendKeys.Click += new System.EventHandler(this.BtnSendKeys_Click);
+            // 
             // SearchForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(12F, 25F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1338, 719);
+            this.ClientSize = new System.Drawing.Size(1336, 716);
+            this.Controls.Add(this.BtnSendKeys);
             this.Controls.Add(this.BtnCopyFull);
             this.Controls.Add(this.SearchForm_Remove);
             this.Controls.Add(this.SearchForm_InsertAll);
@@ -244,5 +258,6 @@
         private System.Windows.Forms.Button SearchForm_InsertAll;
         private System.Windows.Forms.Button SearchForm_Remove;
         private System.Windows.Forms.Button BtnCopyFull;
+        private System.Windows.Forms.Button BtnSendKeys;
     }
 }

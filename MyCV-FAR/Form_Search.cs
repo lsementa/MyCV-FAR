@@ -22,6 +22,22 @@ namespace MyCVToolkit
         // Multi-person mode: null = normal first/last name search
         private List<ParsedName> _multiNames;
 
+        // ---------- send keys ----------
+
+        // Keys to send, and how long to wait after each one (ms).
+        // The long pause after Backspace gives the name field time to fetch its matches.
+        private static readonly string[] SendKeysKeys = { "^v", "{BACKSPACE}", "{TAB}", "{TAB}", "{ENTER}" };
+        private static readonly int[] SendKeysWait = { 300, 2000, 300, 300, 0 };
+
+        private Timer _sendKeysTimer;
+        private int _countdown;
+        private int _step;                 // -1 = counting down, 0+ = index of next key to send
+        private IntPtr _sendKeysTarget;
+        private string _sendKeysOriginalText;
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
         public SearchForm()
         {
             InitializeComponent();
@@ -531,6 +547,85 @@ namespace MyCVToolkit
                 if (!button.IsDisposed) button.Text = original;
             };
             timer.Start();
+        }
+
+        // Count down 5..1 on the button, then type into whatever window has focus.
+        // Clicking again (during countdown or sending) cancels.
+        private void BtnSendKeys_Click(object sender, EventArgs e)
+        {
+            if (_sendKeysTimer != null)
+            {
+                StopSendKeys();
+                return;
+            }
+
+            _sendKeysOriginalText = BtnSendKeys.Text;
+            _countdown = 5;
+            _step = -1;
+            BtnSendKeys.Text = _countdown.ToString();
+
+            _sendKeysTimer = new Timer { Interval = 1000 };
+            _sendKeysTimer.Tick += SendKeysTimer_Tick;
+            _sendKeysTimer.Start();
+        }
+
+        // Always runs on the form's thread (WinForms Timer), so touching controls is safe
+        private void SendKeysTimer_Tick(object sender, EventArgs e)
+        {
+            // Countdown phase
+            if (_step < 0)
+            {
+                _countdown--;
+                if (_countdown > 0)
+                {
+                    BtnSendKeys.Text = _countdown.ToString();
+                    return;
+                }
+
+                // Safety: don't type into this form or Excel if you didn't switch windows
+                _sendKeysTarget = GetForegroundWindow();
+                if (_sendKeysTarget == this.Handle ||
+                    _sendKeysTarget == new IntPtr(Globals.ThisAddIn.Application.Hwnd))
+                {
+                    StopSendKeys();
+                    MessageBox.Show("Click into the target window before the countdown ends.", "Send Keys",
+                                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                _step = 0;
+                BtnSendKeys.Text = "Sending...";
+            }
+
+            // Sending phase: stop if you clicked away, so keys don't land somewhere else
+            if (GetForegroundWindow() != _sendKeysTarget)
+            {
+                StopSendKeys();
+                return;
+            }
+
+            SendKeys.SendWait(SendKeysKeys[_step]);
+            int wait = SendKeysWait[_step];
+            _step++;
+
+            if (_step >= SendKeysKeys.Length)
+            {
+                StopSendKeys();
+                return;
+            }
+
+            _sendKeysTimer.Interval = Math.Max(wait, 1);   // wait before the next key
+        }
+
+        private void StopSendKeys()
+        {
+            if (_sendKeysTimer == null) return;
+
+            _sendKeysTimer.Stop();
+            _sendKeysTimer.Dispose();
+            _sendKeysTimer = null;
+            _step = -1;
+            BtnSendKeys.Text = _sendKeysOriginalText;
         }
     }
 }
